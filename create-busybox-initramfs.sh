@@ -19,17 +19,19 @@ mount -t sysfs none /sys
 mkdir -p /new_root
 mount -t virtiofs rootfs /new_root
 
-mkdir -p /new_root/{proc,sys,dev}
+mkdir -p /new_root/{proc,sys,dev,etc}
 mount --move /proc /new_root/proc
 mount --move /sys  /new_root/sys
 mount --move /dev  /new_root/dev
 
+echo "nameserver 8.8.8.8" > /new_root/etc/resolv.conf
+
 if [ -x /new_root/sbin/init ]; then
     exec switch_root /new_root /sbin/init
-elif [ -x /new_root/bin/sh ]; then
-    exec switch_root /new_root /bin/sh
+elif [ -x /new_root/usr/bin/bash ]; then
+    exec switch_root /new_root /usr/bin/bash
 else
-    echo "[init] no /sbin/init or /bin/sh found in rootfs"
+    echo "[init] no /sbin/init or /usr/bin/bash found in rootfs"
     exec sh
 fi
 INIT

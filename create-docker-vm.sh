@@ -25,4 +25,3 @@ sudo cloud-hypervisor \
   --serial tty --console off \
   --memory size=2048M,shared=on \
   --cpus boot=4
-
