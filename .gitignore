@@ -1,0 +1,5 @@
+*.raw
+*.img
+
+hypervisor-fw
+vmlinux-x86_64
