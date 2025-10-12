@@ -1,0 +1,9 @@
+[package]
+name = "hype"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow = "1.0.100"
+tokio = { version = "1.47.1", features = ["full"] }
+tokio-util = "0.7.16"

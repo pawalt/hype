@@ -10,6 +10,9 @@ Install cloud-hypervisor and virtiofsd:
 wget https://github.com/cloud-hypervisor/cloud-hypervisor/releases/download/v48.0/cloud-hypervisor
 chmod +x cloud-hypervisor
 sudo mv cloud-hypervisor /usr/local/bin/
+wget https://github.com/cloud-hypervisor/cloud-hypervisor/releases/download/v48.0/ch-remote
+chmod +x ch-remote
+sudo mv ch-remote /usr/local/bin/
 
 wget https://gitlab.com/-/project/21523468/uploads/0298165d4cd2c73ca444a8c0f6a9ecc7/virtiofsd-v1.13.2.zip
 unzip virtiofsd-v1.13.2.zip -d virtiofs
