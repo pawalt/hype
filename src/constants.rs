@@ -1,0 +1,11 @@
+pub const ROOT_DIR: &str = "/srv/ch-rootfs";
+pub const SOCKET_PATH: &str = "/tmp/vu-virtiofs-rootfs.sock";
+pub const API_SOCKET_PATH: &str = "/tmp/cloud-hypervisor.sock";
+pub const CONTROL_SOCKET: &str = "/tmp/hype-control.sock";
+pub const KERNEL_PATH: &str = "./vmlinux-x86_64";
+pub const INITRD_PATH: &str = "/tmp/initramfs-virtiofs.cpio.gz";
+pub const BRIDGE_NAME: &str = "vmbr0";
+pub const BRIDGE_NETWORK: &str = "10.30.0.0/24";
+pub const BRIDGE_IP: &str = "10.30.0.1/24";
+pub const TAP_NAME: &str = "tap0";
+pub const TAP_IP: &str = "10.30.0.2";
