@@ -3,7 +3,7 @@
 build:
 	cargo build --release
 
-run: build
+launch: build
 	sudo ./target/release/hype launch
 
 stop: build

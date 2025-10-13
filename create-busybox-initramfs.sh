@@ -1,8 +1,10 @@
+set -euo pipefail
+
 WORK=/tmp/ch-initrd
 sudo rm -rf "$WORK" && mkdir -p "$WORK"/{bin,proc,sys,dev,new_root}
 
 # ⚠️  Use x86_64 static busybox (NOT i686)
-curl -L -o "$WORK/bin/busybox" https://busybox.net/downloads/binaries/1.35.0-x86_64-linux-musl/busybox
+cp busybox "$WORK/bin/busybox"
 chmod +x "$WORK/bin/busybox"
 
 for a in sh mount mkdir mknod switch_root; do ln -s /bin/busybox "$WORK/bin/$a"; done
@@ -26,14 +28,7 @@ mount --move /dev  /new_root/dev
 
 echo "nameserver 8.8.8.8" > /new_root/etc/resolv.conf
 
-if [ -x /new_root/sbin/init ]; then
-    exec switch_root /new_root /sbin/init
-elif [ -x /new_root/usr/bin/bash ]; then
-    exec switch_root /new_root /usr/bin/bash
-else
-    echo "[init] no /sbin/init or /usr/bin/bash found in rootfs"
-    exec sh
-fi
+exec switch_root /new_root /usr/bin/bash
 INIT
 chmod +x "$WORK/init"
 

@@ -97,3 +97,11 @@ PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
 - Virtiofs shared filesystem at `/srv/ch-rootfs`
 - Clean shutdown via control socket
 - Full internet connectivity from VM
+
+## to get full tty
+
+once you're in, run:
+
+```
+setsid sh -c 'exec </dev/ttyS0 >/dev/ttyS0 2>&1; exec /bin/sh -l'
+```

@@ -1,14 +1,13 @@
-use std::{net::Ipv4Addr, path::PathBuf};
-
 use anyhow::Result;
 use tokio::{
-    io::AsyncWriteExt,
-    net::UnixStream,
+    io::{AsyncReadExt, AsyncWriteExt},
+    net::{UnixListener, UnixStream},
 };
+use tokio_util::sync::CancellationToken;
 
 use crate::{
-    constants::{BRIDGE_IP, BRIDGE_NAME, CONTROL_SOCKET, INITRD_PATH, KERNEL_PATH, ROOT_DIR, TAP_IP, TAP_NAME},
-    vm::VMConfig,
+    constants::{BRIDGE_IP, BRIDGE_NAME, CONTROL_SOCKET},
+    manager::VMManager,
 };
 
 mod constants;
@@ -43,22 +42,43 @@ async fn main() {
         }
         "launch" => {
             println!("Launching VM");
+
             host::setup_bridge_and_nat().await.unwrap();
 
-            let config = VMConfig {
-                vm_id: 0,
-                rootfs_path: ROOT_DIR.to_string(),
-                ip: TAP_IP.parse::<Ipv4Addr>().unwrap(),
-                gateway: BRIDGE_IP.split('/').next().unwrap().parse::<Ipv4Addr>().unwrap(),
-                kernel_path: KERNEL_PATH.to_string(),
-                initrd_path: INITRD_PATH.to_string(),
-                bridge_name: BRIDGE_NAME.to_string(),
-                tap_name: TAP_NAME.to_string(),
-                mac_address: "52:54:00:12:34:56".to_string(),
-                tmp_dir: PathBuf::new(),
-            };
+            // Create the control socket first
+            let _ = tokio::fs::remove_file(CONTROL_SOCKET).await;
+            let listener = UnixListener::bind(CONTROL_SOCKET).unwrap();
+            let root_token = CancellationToken::new();
 
-            vm::launch_vm(config).await.unwrap();
+            let mut manager = VMManager::new(
+                BRIDGE_IP.to_string(),
+                BRIDGE_NAME.to_string(),
+                root_token.clone()
+            );
+
+            let vm_id = manager.launch_vm().await.unwrap();
+            println!("Launched VM with ID: {}", vm_id);
+
+            // Wait for stop signal via socket
+            loop {
+                match listener.accept().await {
+                    Ok((mut stream, _)) => {
+                        let mut buf = [0; 256];
+                        if let Ok(n) = stream.read(&mut buf).await {
+                            let buf_str = String::from_utf8_lossy(&buf[..n]);
+                            println!("Received control signal: {}, {}", buf_str, buf_str.len());
+                            if buf_str.trim() == "stop" {
+                                println!("Received stop signal");
+                                break;
+                            }
+                        }
+                    }
+                    Err(_) => break,
+                }
+            }
+
+            manager.stop().await.unwrap();
+            println!("Shutdown complete");
         }
         _ => {
             println!("Usage: {} [stop|launch]", cmd);
