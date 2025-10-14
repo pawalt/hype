@@ -28,7 +28,7 @@ mount --move /dev  /new_root/dev
 
 echo "nameserver 8.8.8.8" > /new_root/etc/resolv.conf
 
-exec switch_root /new_root /usr/bin/bash
+exec switch_root /new_root /usr/bin/dumb-init /usr/bin/bash
 INIT
 chmod +x "$WORK/init"
 
