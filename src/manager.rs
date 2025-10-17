@@ -121,6 +121,14 @@ impl VMManager {
         }
     }
 
+    pub fn get_serial_socket(&self, vm_id: usize) -> String {
+        if let Some(vm) = self.vms.get(&vm_id) {
+            vm.config.serial_socket_path().to_string_lossy().to_string()
+        } else {
+            "ERROR: VM not found".to_string()
+        }
+    }
+
     pub async fn stop(&mut self) -> Result<()> {
         // Cancel the root token to signal all VMs to stop
         self.root_token.cancel();
